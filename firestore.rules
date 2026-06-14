@@ -1,0 +1,49 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    // Customers collection
+    match /customers/{customerId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // Products collection
+    match /products/{productId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // Sales collection
+    match /sales/{saleId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // Payments collection
+    match /payments/{paymentId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // Stock history collection
+    match /stock_history/{historyId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    // User settings/profiles
+    match /users/{userId} {
+      allow read, write: if isAuthenticated() && isOwner(userId);
+    }
+
+    // Deny all other access
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
